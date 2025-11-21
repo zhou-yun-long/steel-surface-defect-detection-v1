@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
 // --- Types ---
@@ -204,13 +204,12 @@ const TEAM_MEMBERS = [
 const App = () => {
   const [papers, setPapers] = useState<Paper[]>(DEFAULT_PAPERS);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [language, setLanguage] = useState<'zh' | 'en'>('zh');
   
   // Filter States
   const [filterYear, setFilterYear] = useState<string>('All');
   const [filterJournal, setFilterJournal] = useState<string>('All');
   const [filterOpenSource, setFilterOpenSource] = useState<string>('All');
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // --- Derived Data ---
   const uniqueYears = useMemo(() => {
@@ -238,35 +237,6 @@ const App = () => {
   }, [papers, filterYear, filterJournal, filterOpenSource]);
 
   // --- Handlers ---
-  const handleImportClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const json = JSON.parse(event.target?.result as string);
-        if (Array.isArray(json)) {
-          setPapers(json);
-          setFilterYear('All');
-          setFilterJournal('All');
-          setFilterOpenSource('All');
-          alert(`成功导入 ${json.length} 篇论文数据！`);
-        } else {
-          alert('JSON 格式错误：根元素必须是数组。');
-        }
-      } catch (err) {
-        alert('无法解析 JSON 文件。');
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  };
-
   // Scroll Handling for Navbar
   const scrollToSection = (id: string) => {
     setIsMenuOpen(false);
@@ -275,6 +245,104 @@ const App = () => {
       element.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  // Language texts
+  const texts = {
+    zh: {
+      home: "首页",
+      papers: "研究论文",
+      datasets: "数据集",
+      competitions: "学术竞赛",
+      team: "研究团队",
+      english: "English",
+      steelDefectResearchPlatform: "钢铁表面缺陷学术研究平台",
+      steelDefectDetection: "钢铁表面缺陷",
+      research: "研究",
+      heroTitle1: "钢铁表面缺陷",
+      heroTitle2: "学术研究平台",
+      heroDescription: "汇聚前沿的工业视觉检测技术，集成CVPR、ICCV等顶会论文与NEU-DET等核心数据集，推动智能制造技术发展。",
+      browsePapers: "浏览最新论文",
+      getDatasets: "获取数据集",
+      relatedLiterature: "相关文献",
+      literatureDescription: "浏览钢铁表面缺陷检测领域的经典研究论文，涵盖最新的CVPR、ICCV等顶级会议发表的重要成果。",
+      importJson: "导入 JSON",
+      isOpenSource: "是否开源",
+      all: "全部",
+      yes: "已开源",
+      no: "未开源",
+      journalConference: "期刊 / 会议",
+      allJournals: "全部期刊",
+      year: "年份",
+      allYears: "全部年份",
+      paperTitle: "论文标题",
+      authors: "作者",
+      journal: "期刊",
+      openSource: "开源",
+      links: "链接",
+      noMatchingPapers: "未找到匹配的论文。",
+      showingPapers: "共显示",
+      papersCount: "篇论文",
+      relatedDatasets: "相关数据集",
+      datasetsDescription: "探索用于钢铁表面缺陷检测的公开数据集，这些数据集涵盖了不同工艺和缺陷类型。",
+      visitDataset: "访问数据集",
+      competitions: "学术竞赛",
+      competitionsDescription: "参与全球范围内的缺陷检测算法挑战赛，与顶尖团队同台竞技。",
+      learnMore: "了解更多",
+      researchTeam: "研究团队",
+      teamDescription: "我们的团队由来自知名高校的专家与研究生组成，致力于解决工业视觉领域的关键难题。",
+      footerDescription: "致力于建立最全面、最专业的钢铁表面缺陷检测学术资源平台。",
+      quickLinks: "快速链接",
+      copyright: "保留所有权利."
+    },
+    en: {
+      home: "Home",
+      papers: "Papers",
+      datasets: "Datasets",
+      competitions: "Competitions",
+      team: "Team",
+      english: "中文",
+      steelDefectResearchPlatform: "Steel Surface Defect Research Platform",
+      steelDefectDetection: "Steel Surface Defect",
+      research: "Research",
+      heroTitle1: "Steel Surface Defect",
+      heroTitle2: "Research Platform",
+      heroDescription: "Bringing together cutting-edge industrial vision inspection technologies, integrating top conference papers from CVPR, ICCV, and core datasets like NEU-DET to advance smart manufacturing technologies.",
+      browsePapers: "Browse Papers",
+      getDatasets: "Get Datasets",
+      relatedLiterature: "Related Literature",
+      literatureDescription: "Browse classic research papers in the field of steel surface defect detection, covering important results published in top conferences such as CVPR and ICCV.",
+      importJson: "Import JSON",
+      isOpenSource: "Open Source",
+      all: "All",
+      yes: "Yes",
+      no: "No",
+      journalConference: "Journal / Conference",
+      allJournals: "All Journals",
+      year: "Year",
+      allYears: "All Years",
+      paperTitle: "Paper Title",
+      authors: "Authors",
+      journal: "Journal",
+      openSource: "Open Source",
+      links: "Links",
+      noMatchingPapers: "No matching papers found.",
+      showingPapers: "Showing",
+      papersCount: "papers",
+      relatedDatasets: "Related Datasets",
+      datasetsDescription: "Explore public datasets for steel surface defect detection that cover different processes and defect types.",
+      visitDataset: "Visit Dataset",
+      competitions: "Competitions",
+      competitionsDescription: "Participate in global algorithm challenges for defect detection and compete with top teams.",
+      learnMore: "Learn More",
+      researchTeam: "Research Team",
+      teamDescription: "Our team consists of experts and graduate students from prestigious universities, dedicated to solving key challenges in industrial vision.",
+      footerDescription: "Committed to building the most comprehensive and professional academic resource platform for steel surface defect detection.",
+      quickLinks: "Quick Links",
+      copyright: "All rights reserved."
+    }
+  };
+
+  const t = texts[language];
 
   return (
     <div className="min-h-screen flex flex-col font-inter">
@@ -287,21 +355,24 @@ const App = () => {
               <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
                 <i className="fa fa-layer-group text-white text-xl"></i>
               </div>
-              <span className="text-xl font-bold text-dark">钢铁表面缺陷<span className="text-primary">研究</span></span>
+              <span className="text-xl font-bold text-dark">{t.steelDefectDetection}<span className="text-primary">{t.research}</span></span>
             </a>
             
             {/* Desktop Nav */}
             <nav className="hidden md:flex space-x-1">
-              <button onClick={() => scrollToSection('home')} className="nav-link">首页</button>
-              <button onClick={() => scrollToSection('papers')} className="nav-link">研究论文</button>
-              <button onClick={() => scrollToSection('datasets')} className="nav-link">数据集</button>
-              <button onClick={() => scrollToSection('competitions')} className="nav-link">学术竞赛</button>
-              <button onClick={() => scrollToSection('team')} className="nav-link">研究团队</button>
+              <button onClick={() => scrollToSection('home')} className="nav-link">{t.home}</button>
+              <button onClick={() => scrollToSection('papers')} className="nav-link">{t.papers}</button>
+              <button onClick={() => scrollToSection('datasets')} className="nav-link">{t.datasets}</button>
+              <button onClick={() => scrollToSection('competitions')} className="nav-link">{t.competitions}</button>
+              <button onClick={() => scrollToSection('team')} className="nav-link">{t.team}</button>
             </nav>
 
             <div className="hidden md:block">
-                <button className="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">
-                    <i className="fa fa-globe mr-1"></i> English
+                <button 
+                  className="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors"
+                  onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')}
+                >
+                    <i className="fa fa-globe mr-1"></i> {t.english}
                 </button>
             </div>
             
@@ -317,13 +388,16 @@ const App = () => {
           {/* Mobile Nav Menu */}
           {isMenuOpen && (
             <div className="md:hidden mt-4 pb-2 border-t border-gray-100 pt-2">
-              <button onClick={() => scrollToSection('home')} className="block w-full text-left py-2 text-gray-700 hover:text-primary">首页</button>
-              <button onClick={() => scrollToSection('papers')} className="block w-full text-left py-2 text-gray-700 hover:text-primary">研究论文</button>
-              <button onClick={() => scrollToSection('datasets')} className="block w-full text-left py-2 text-gray-700 hover:text-primary">数据集</button>
-              <button onClick={() => scrollToSection('competitions')} className="block w-full text-left py-2 text-gray-700 hover:text-primary">学术竞赛</button>
-              <button onClick={() => scrollToSection('team')} className="block w-full text-left py-2 text-gray-700 hover:text-primary">研究团队</button>
-              <button className="block w-full text-left py-2 text-primary font-medium mt-2">
-                 <i className="fa fa-globe mr-1"></i> English
+              <button onClick={() => scrollToSection('home')} className="block w-full text-left py-2 text-gray-700 hover:text-primary">{t.home}</button>
+              <button onClick={() => scrollToSection('papers')} className="block w-full text-left py-2 text-gray-700 hover:text-primary">{t.papers}</button>
+              <button onClick={() => scrollToSection('datasets')} className="block w-full text-left py-2 text-gray-700 hover:text-primary">{t.datasets}</button>
+              <button onClick={() => scrollToSection('competitions')} className="block w-full text-left py-2 text-gray-700 hover:text-primary">{t.competitions}</button>
+              <button onClick={() => scrollToSection('team')} className="block w-full text-left py-2 text-gray-700 hover:text-primary">{t.team}</button>
+              <button 
+                className="block w-full text-left py-2 text-primary font-medium mt-2"
+                onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')}
+              >
+                 <i className="fa fa-globe mr-1"></i> {t.english}
               </button>
             </div>
           )}
@@ -336,17 +410,17 @@ const App = () => {
           <div className="flex flex-col md:flex-row items-center">
             <div className="md:w-1/2 mb-10 md:mb-0">
               <h1 className="text-[clamp(2.5rem,5vw,4rem)] font-bold text-dark leading-tight mb-6">
-                钢铁表面缺陷<br/><span className="text-primary">学术研究平台</span>
+                {t.heroTitle1}<br/><span className="text-primary">{t.heroTitle2}</span>
               </h1>
               <p className="text-lg text-gray-600 mb-8 max-w-lg">
-                汇聚前沿的工业视觉检测技术，集成CVPR、ICCV等顶会论文与NEU-DET等核心数据集，推动智能制造技术发展。
+                {t.heroDescription}
               </p>
               <div className="flex flex-wrap gap-4">
                 <button onClick={() => scrollToSection('papers')} className="btn-primary">
-                  浏览最新论文 <i className="fa fa-arrow-right ml-2"></i>
+                  {t.browsePapers} <i className="fa fa-arrow-right ml-2"></i>
                 </button>
                 <button onClick={() => scrollToSection('datasets')} className="btn-secondary">
-                  获取数据集 <i className="fa fa-database ml-2"></i>
+                  {t.getDatasets} <i className="fa fa-database ml-2"></i>
                 </button>
               </div>
             </div>
@@ -354,22 +428,22 @@ const App = () => {
               <div className="relative">
                 <div className="absolute -top-6 -left-6 w-24 h-24 bg-primary/10 rounded-full"></div>
                 <div className="absolute -bottom-8 -right-8 w-32 h-32 bg-secondary/10 rounded-full"></div>
-                <img src="https://raw.githubusercontent.com/abin24/Steel-Surface-Defect-Detection/master/images/crazing_1.jpg" alt="Steel Defect Example" className="w-full h-auto rounded-2xl shadow-xl relative z-10 object-cover border-4 border-white" style={{maxHeight: '400px'}} />
+                <img src="https://picsum.photos/id/180/800/600" alt="Steel Defect Example" className="w-full h-auto rounded-2xl shadow-xl relative z-10 object-cover border-4 border-white" style={{maxHeight: '400px'}} />
                 <div className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 bg-white p-3 rounded-lg shadow-lg z-20 w-3/4">
                   <div className="flex justify-around items-center">
                     <div className="text-center">
                       <div className="text-2xl font-bold text-primary">{papers.length}+</div>
-                      <div className="text-sm text-gray-500">收录论文</div>
+                      <div className="text-sm text-gray-500">{t.papers}</div>
                     </div>
                     <div className="w-px h-10 bg-gray-200"></div>
                     <div className="text-center">
                       <div className="text-2xl font-bold text-secondary">{DATASETS.length}</div>
-                      <div className="text-sm text-gray-500">数据集</div>
+                      <div className="text-sm text-gray-500">{t.datasets}</div>
                     </div>
                     <div className="w-px h-10 bg-gray-200"></div>
                     <div className="text-center">
                       <div className="text-2xl font-bold text-accent">{COMPETITIONS.length}</div>
-                      <div className="text-sm text-gray-500">学术竞赛</div>
+                      <div className="text-sm text-gray-500">{t.competitions}</div>
                     </div>
                   </div>
                 </div>
@@ -384,25 +458,10 @@ const App = () => {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-between items-end mb-8">
              <div>
-                <h2 className="section-title">相关文献</h2>
+                <h2 className="section-title">{t.relatedLiterature}</h2>
                 <p className="text-lg text-gray-600 mt-2 mb-4 max-w-3xl">
-                  浏览钢铁表面缺陷检测领域的经典研究论文，涵盖最新的CVPR、ICCV等顶级会议发表的重要成果。
+                  {t.literatureDescription}
                 </p>
-             </div>
-             <div className="flex gap-3">
-                <input 
-                    type="file" 
-                    ref={fileInputRef} 
-                    onChange={handleFileChange} 
-                    accept=".json" 
-                    className="hidden" 
-                />
-                <button 
-                    onClick={handleImportClick}
-                    className="bg-white text-primary border border-primary hover:bg-primary hover:text-white px-4 py-2 rounded-lg transition-colors shadow-sm"
-                >
-                    <i className="fa fa-file-import mr-2"></i>导入 JSON
-                </button>
              </div>
           </div>
           
@@ -412,30 +471,30 @@ const App = () => {
               {/* 1. Is Open Source */}
               <div>
                 <label className="block text-sm font-semibold text-gray-600 mb-2">
-                  <i className="fa fa-code mr-1 text-primary"></i> 是否开源
+                  <i className="fa fa-code mr-1 text-primary"></i> {t.isOpenSource}
                 </label>
                 <select 
                   value={filterOpenSource}
                   onChange={(e) => setFilterOpenSource(e.target.value)}
                   className="w-full bg-gray-50 border border-gray-200 text-gray-700 py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                 >
-                  <option value="All">全部</option>
-                  <option value="Yes">已开源</option>
-                  <option value="No">未开源</option>
+                  <option value="All">{t.all}</option>
+                  <option value="Yes">{t.yes}</option>
+                  <option value="No">{t.no}</option>
                 </select>
               </div>
 
               {/* 2. Journal */}
               <div>
                 <label className="block text-sm font-semibold text-gray-600 mb-2">
-                   <i className="fa fa-book mr-1 text-secondary"></i> 期刊 / 会议
+                   <i className="fa fa-book mr-1 text-secondary"></i> {t.journalConference}
                 </label>
                 <select 
                   value={filterJournal}
                   onChange={(e) => setFilterJournal(e.target.value)}
                   className="w-full bg-gray-50 border border-gray-200 text-gray-700 py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                 >
-                  <option value="All">全部期刊</option>
+                  <option value="All">{t.allJournals}</option>
                   {uniqueJournals.map(j => (
                     <option key={j} value={j}>{j}</option>
                   ))}
@@ -445,14 +504,14 @@ const App = () => {
               {/* 3. Year */}
               <div>
                 <label className="block text-sm font-semibold text-gray-600 mb-2">
-                   <i className="fa fa-calendar mr-1 text-accent"></i> 年份
+                   <i className="fa fa-calendar mr-1 text-accent"></i> {t.year}
                 </label>
                 <select 
                   value={filterYear}
                   onChange={(e) => setFilterYear(e.target.value)}
                   className="w-full bg-gray-50 border border-gray-200 text-gray-700 py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
                 >
-                  <option value="All">全部年份</option>
+                  <option value="All">{t.allYears}</option>
                   {uniqueYears.map(y => (
                     <option key={y} value={y}>{y}</option>
                   ))}
@@ -468,12 +527,12 @@ const App = () => {
                     <thead className="bg-gray-50 text-gray-600 font-semibold border-b border-gray-200">
                         <tr>
                             <th className="p-5">#</th>
-                            <th className="p-5">论文标题</th>
-                            <th className="p-5">作者</th>
-                            <th className="p-5 text-center">期刊</th>
-                            <th className="p-5 text-center">年份</th>
-                            <th className="p-5 text-center">开源</th>
-                            <th className="p-5 text-right">链接</th>
+                            <th className="p-5">{t.paperTitle}</th>
+                            <th className="p-5">{t.authors}</th>
+                            <th className="p-5 text-center">{t.journal}</th>
+                            <th className="p-5 text-center">{t.year}</th>
+                            <th className="p-5 text-center">{t.openSource}</th>
+                            <th className="p-5 text-right">{t.links}</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -520,7 +579,7 @@ const App = () => {
                         )) : (
                             <tr>
                                 <td colSpan={7} className="p-10 text-center text-gray-500">
-                                    未找到匹配的论文。
+                                    {t.noMatchingPapers}
                                 </td>
                             </tr>
                         )}
@@ -529,7 +588,7 @@ const App = () => {
             </div>
           </div>
           <div className="mt-4 text-center text-gray-500 text-sm">
-             共显示 {filteredPapers.length} 篇论文
+             {t.showingPapers} {filteredPapers.length} {t.papersCount}
           </div>
         </div>
       </section>
@@ -537,9 +596,9 @@ const App = () => {
       {/* 相关数据集 */}
       <section id="datasets" className="py-20 bg-white">
         <div className="container mx-auto px-4">
-          <h2 className="section-title">相关数据集</h2>
+          <h2 className="section-title">{t.relatedDatasets}</h2>
           <p className="text-lg text-gray-600 mt-6 mb-12 max-w-3xl">
-            探索用于钢铁表面缺陷检测的公开数据集，这些数据集涵盖了不同工艺和缺陷类型。
+            {t.datasetsDescription}
           </p>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -564,7 +623,7 @@ const App = () => {
                             <i className="fa fa-image mr-1"></i> {dataset.resolution}
                         </div>
                         <a href={dataset.link} target="_blank" className="btn-primary text-sm px-4 py-1.5">
-                          访问数据集 <i className="fa fa-arrow-right ml-2"></i>
+                          {t.visitDataset} <i className="fa fa-arrow-right ml-2"></i>
                         </a>
                       </div>
                     </div>
@@ -579,9 +638,9 @@ const App = () => {
       {/* 学术竞赛 */}
       <section id="competitions" className="py-20 bg-gray-50">
         <div className="container mx-auto px-4">
-          <h2 className="section-title">学术竞赛</h2>
+          <h2 className="section-title">{t.competitions}</h2>
           <p className="text-lg text-gray-600 mt-6 mb-12 max-w-3xl">
-             参与全球范围内的缺陷检测算法挑战赛，与顶尖团队同台竞技。
+             {t.competitionsDescription}
           </p>
           
           <div className="space-y-8">
@@ -603,7 +662,7 @@ const App = () => {
                             </div>
                             <div className="md:w-1/5 flex items-center justify-center md:justify-end mt-4 md:mt-0">
                                 <a href={comp.link} className="text-primary hover:text-dark font-medium transition-colors">
-                                    了解更多 <i className="fa fa-chevron-right ml-1"></i>
+                                    {t.learnMore} <i className="fa fa-chevron-right ml-1"></i>
                                 </a>
                             </div>
                         </div>
@@ -617,9 +676,9 @@ const App = () => {
       {/* 研究团队 */}
       <section id="team" className="py-20 bg-white">
         <div className="container mx-auto px-4">
-            <h2 className="section-title">研究团队</h2>
+            <h2 className="section-title">{t.researchTeam}</h2>
             <p className="text-lg text-gray-600 mt-6 mb-12 max-w-3xl">
-                我们的团队由来自知名高校的专家与研究生组成，致力于解决工业视觉领域的关键难题。
+                {t.teamDescription}
             </p>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -658,10 +717,10 @@ const App = () => {
                         <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
                             <i className="fa fa-layer-group text-primary text-xl"></i>
                         </div>
-                        <span className="text-xl font-bold">钢铁表面缺陷<span className="text-primary">研究</span></span>
+                        <span className="text-xl font-bold">{t.steelDefectDetection}<span className="text-primary">{t.research}</span></span>
                     </div>
                     <p className="text-gray-400 mb-6 max-w-sm">
-                        致力于建立最全面、最专业的钢铁表面缺陷检测学术资源平台。
+                        {t.footerDescription}
                     </p>
                     <div className="flex space-x-4">
                         <a href="#" className="text-gray-400 hover:text-white transition-colors"><i className="fa-brands fa-twitter text-xl"></i></a>
@@ -671,17 +730,17 @@ const App = () => {
                 </div>
                 
                 <div className="md:text-right">
-                    <h4 className="text-lg font-bold mb-6">快速链接</h4>
+                    <h4 className="text-lg font-bold mb-6">{t.quickLinks}</h4>
                     <ul className="space-y-3">
-                        <li><button onClick={() => scrollToSection('home')} className="text-gray-400 hover:text-white transition-colors">首页</button></li>
-                        <li><button onClick={() => scrollToSection('papers')} className="text-gray-400 hover:text-white transition-colors">研究论文</button></li>
-                        <li><button onClick={() => scrollToSection('datasets')} className="text-gray-400 hover:text-white transition-colors">相关数据集</button></li>
+                        <li><button onClick={() => scrollToSection('home')} className="text-gray-400 hover:text-white transition-colors">{t.home}</button></li>
+                        <li><button onClick={() => scrollToSection('papers')} className="text-gray-400 hover:text-white transition-colors">{t.papers}</button></li>
+                        <li><button onClick={() => scrollToSection('datasets')} className="text-gray-400 hover:text-white transition-colors">{t.datasets}</button></li>
                     </ul>
                 </div>
             </div>
             
             <div className="border-t border-gray-800 mt-10 pt-6 text-center text-gray-500 text-sm">
-                <p>&copy; {new Date().getFullYear()} 钢铁表面缺陷学术研究平台. 保留所有权利.</p>
+                <p>&copy; {new Date().getFullYear()} {t.steelDefectResearchPlatform}. {t.copyright}</p>
             </div>
         </div>
       </footer>
