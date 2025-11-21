@@ -1,20 +1,22 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Steel Surface Defect Detection
 
-# Run and deploy your AI Studio app
+## 部署到GitHub Pages的步骤
 
-This contains everything you need to run your app locally.
+1. 在GitHub上创建一个名为 `steel-surface-defect-detection` 的仓库
+2. 将本地仓库与远程仓库关联：
+   ```bash
+   git remote add origin https://github.com/[your-username]/steel-surface-defect-detection.git
+   git branch -M main
+   git push -u origin main
+   ```
+3. 更新 `package.json` 中的 `homepage` 字段，将 `username` 替换为您的GitHub用户名
+4. 运行部署命令：
+   ```bash
+   npm run deploy
+   ```
 
-View your app in AI Studio: https://ai.studio/apps/drive/1VupnoHNHmwsWcneZ2G1KkrqLf4sRxWRD
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## 项目依赖
+- React
+- TypeScript
+- Vite
+- gh-pages

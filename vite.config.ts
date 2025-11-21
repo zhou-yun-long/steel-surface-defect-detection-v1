@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, '.', '');
     return {
-      base: '/[repository-name]/', // 用于GitHub Pages部署，替换为实际的仓库名称
+      base: '/steel-surface-defect-detection/', // 用于GitHub Pages部署，使用实际的仓库名称
       server: {
         port: 3000,
         host: '0.0.0.0',
@@ -19,6 +19,9 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
+      },
+      build: {
+        outDir: 'docs'
       }
     };
 });
